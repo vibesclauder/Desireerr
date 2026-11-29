@@ -713,6 +713,18 @@ function slider(title, items, kind, link, cardFn) {
   </section>`;
 }
 
+// In place of a favourites reel the user has nothing for yet (a row's "unset"): how to fill it.
+const UNSET = {
+  favorites: ["performers you love, like or follow", "/performers", "Performers"],
+  inner: ["performers you love, like or follow", "/performers", "Performers"],
+  favtags: ["tags you love or like", "/tags", "Tags"],
+};
+function unsetRow(row) {
+  const [what, href, label] = UNSET[row.key];
+  return html`<section class="section"><div class="section-head"><h2>${row.title}</h2></div>
+    <div class="empty">Scenes with ${what} show here. Pick Love or Like on their pages: <a href="${href}">${label}</a></div></section>`;
+}
+
 // Request, approve, decline, cancel, follow: one handler for every page.
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]");
@@ -1269,6 +1281,7 @@ async function viewDiscover(view, ctx, fresh = false) {
     const r = rows[key];
     if (!r) return;
     if (r.error) parts.push(html`<section class="section"><div class="section-head"><h2>${r.title}</h2></div>${errorBox(new Error(r.error))}</section>`);
+    else if (r.unset) parts.push(unsetRow(r));
     else if (r.scenes.length || !["favorites", "favtags"].includes(key)) parts.push(slider(r.title, r.scenes, "scenes", r.link, sceneCard));
   };
   sceneRow("trending");
@@ -1394,7 +1407,7 @@ async function similarScenes(el, id, ctx) {
   let r;
   try { r = await api(`scene/${id}/similar`); } catch { return; }
   if (!ctx.alive() || !r.rows.length) return;
-  el.outerHTML = r.rows.map((row) => html`<section class="section">
+  el.outerHTML = r.rows.map((row) => row.unset ? unsetRow(row).s : html`<section class="section">
     <div class="section-head"><h2>${row.title}</h2>${row.sub ? html`<span class="sub">${row.sub}</span>` : ""}</div>
     <div class="slider scenes">${row.scenes.map(sceneCard)}</div>
   </section>`.s).join("");

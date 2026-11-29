@@ -130,6 +130,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
 .slider.reqs { grid-auto-columns: minmax(280px, 340px); }
 @media (max-width: 600px) { .slider.scenes { grid-auto-columns: 78%; } .slider.people { grid-auto-columns: 38%; } }
 .empty { color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
+.empty a { color: var(--accent-hi); font-weight: 600; }
 .error-box { color: #fecaca; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.35); padding: 12px 14px; border-radius: 10px; }
 
 /* ---------- grids and cards ---------- */

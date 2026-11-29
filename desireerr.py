@@ -2478,6 +2478,11 @@ class App:
                if key != "performers"
                else dict(rows[key], performers=rows[key]["scenes"], scenes=[])
                for key, *_ in specs]
+        # The favourites rows with nothing to go on yet: "unset", so the page says how to fill them.
+        unset = {"favorites": not self.favourite_performers(user), "favtags": not self.fav_tag_ids(user)}
+        for r in out:
+            if unset.get(r["key"]):
+                r["unset"] = True
         mine = self.db.all("SELECT * FROM requests WHERE user_id = ? ORDER BY id DESC LIMIT 12",
                            (user["id"],))
         for r in mine:
@@ -2719,8 +2724,10 @@ class App:
         rows = [("inner", "Similar scenes with favourite performers", "", ranked(inner, inner_score)),
                 ("discover", "Discover similar scenes", "", ranked(outer, outer_score)),
                 ("together", "Together again", "Two or more of this cast in another scene", again)]
-        return {"rows": [{"key": key, "title": title, "sub": sub, "scenes": self.annotate(scenes, user)}
-                         for key, title, sub, scenes in rows if scenes]}
+        # Without favourite performers, their reel stays as "unset", so the page says how to fill it.
+        return {"rows": [{"key": key, "title": title, "sub": sub, "scenes": self.annotate(scenes, user),
+                          **({"unset": True} if key == "inner" and not favs else {})}
+                         for key, title, sub, scenes in rows if scenes or key == "inner" and not favs]}
 
     # -- similar performers -------------------------------------------------------------
     def lookalikes(self, seed, ttl=3600):

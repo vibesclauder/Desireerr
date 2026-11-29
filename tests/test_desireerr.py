@@ -632,6 +632,17 @@ class Similar(unittest.TestCase):
             self.app.discover(user)
         self.assertGreater(len(self.queries), asked)
 
+    def test_discover_says_which_favourites_rows_are_unset(self):
+        self.listed = []
+        self.app.fav_tag_ids = lambda u: ["A"]
+        rows = {r["key"]: r for r in self.app.discover({"id": 1})["rows"]}
+        self.assertFalse(rows["favorites"].get("unset") or rows["favtags"].get("unset"))  # just empty
+        self.favs, self.followed = [], []
+        self.app.fav_tag_ids = lambda u: []
+        rows = {r["key"]: r for r in self.app.discover({"id": 1})["rows"]}
+        self.assertTrue(rows["favorites"]["unset"] and rows["favtags"]["unset"])
+        self.assertFalse(rows["trending"].get("unset"))
+
     def test_discover_reload_asks_stashdb_anew(self):
         ttls = []
         queries = self.app.stash.query_scenes
@@ -663,11 +674,19 @@ class Similar(unittest.TestCase):
         self.favs, self.followed = [], []
         self.listed = [self.card("y2", "w2"), self.card("y7", "f9")]
         self.app.stash.tags = {"y7": ["A"]}
-        self.assertEqual(self.rows(), {"discover": ["y2", "y7"]})  # w2 5, A 5: StashDB's order
+        # The favourites reel stays, empty and "unset", so the page says how to fill it
+        self.assertEqual(self.rows(), {"inner": [], "discover": ["y2", "y7"]})  # w2 5, A 5: StashDB's order
+        self.assertTrue(self.app.similar(SCENE, {"id": 1})["rows"][0]["unset"])
         self.app.stash.scenes[SCENE]["tags"] = []
-        self.assertEqual(self.rows(), {"discover": ["y2", "y7"]})  # found through the cast
+        self.assertEqual(self.rows(), {"inner": [], "discover": ["y2", "y7"]})  # found through the cast
         self.app.stash.scenes[SCENE]["performers"] = []
-        self.assertEqual(self.rows(), {})
+        self.assertEqual(self.rows(), {"inner": []})
+
+    def test_favourites_reel_with_nothing_found_is_left_out(self):
+        self.listed = [self.card("y2", "w2")]
+        rows = self.app.similar(SCENE, {"id": 1})["rows"]
+        self.assertNotIn("inner", [r["key"] for r in rows])  # favourites, but no scene with them
+        self.assertFalse(any(r.get("unset") for r in rows))
 
     def test_stashdb_trouble_leaves_the_rest(self):
         self.listed = [self.card("x1", "w1")]
