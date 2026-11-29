@@ -9,6 +9,27 @@ favourites, then request scenes. Approved requests go to Whisparr, which searche
 Prowlarr and downloads them; each scene shows whether it's pending, requested, downloading
 or available.
 
+<details>
+<summary><b>Screenshots</b> (covers blurred with the app's own setting, explicit titles left out)</summary>
+
+Discover, for a new user with a few tags liked: the favourites rows say how to fill them.
+
+![Discover](docs/screenshots/desktop-discover.png)
+
+Under a scene: what the reels found, with each scene's similarity and taste points.
+
+![Reels under a scene](docs/screenshots/desktop-scene-reels.png)
+
+The Sommelier: how much each loved, liked or disliked tag counts.
+
+![Sommelier](docs/screenshots/desktop-sommelier.png)
+
+On a phone:
+
+<img src="docs/screenshots/phone-discover.png" width="300" alt="Discover on a phone"> <img src="docs/screenshots/phone-scene.png" width="300" alt="A scene on a phone">
+
+</details>
+
 - **One file, standard library only.** `desireerr.py` is the server (Python 3.10+); `web/` is
   a plain JavaScript single-page app with no build step. The one extra: `cryptography`, for
   pushes to installed devices (`pip install -r requirements.txt`; the Docker image has it).
