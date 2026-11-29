@@ -1856,7 +1856,21 @@ function viewContentFirst(view) {
       <p class="lede">Other kinds of scene are hidden everywhere: Discover, Scenes, Search, and what your saved searches request. You can change this at the top of Settings.</p>
       ${contentForm()}
     </section></div>`.s;
-  wireContentForm(view, () => { toast("Saved."); refresh(); });
+  wireContentForm(view, () => viewWelcome(view));
+}
+
+// Once, right after the first pick: where taste comes from, so the favourites reels and scores fill.
+function viewWelcome(view) {
+  view.innerHTML = html`<div class="page"><div class="page-title"><h1>One more step</h1></div>
+    <section class="panel">
+      <p style="margin:0">Love or like some <b>performers</b> and <b>tags</b> on their pages. That fills your favourites reels and puts taste scores on the cards.</p>
+      <div class="btns">
+        <a class="btn primary" href="/performers">${icon("users")}Performers</a>
+        <a class="btn primary" href="/tags">${icon("tag")}Tags</a>
+        <button type="button" class="btn ghost" id="later">Later</button>
+      </div>
+    </section></div>`.s;
+  $("#later", view).onclick = refresh;
 }
 
 // ---------------------------------------------------------------------------------------
